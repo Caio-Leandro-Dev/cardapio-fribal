@@ -1,0 +1,36 @@
+# ------------------------------------------------------------
+# Cache: o cliente SEMPRE deve ver a versão mais recente do site.
+# "no-cache" NÃO significa "não guardar": o navegador guarda o arquivo,
+# mas pergunta ao servidor antes de usar. Se nada mudou, o servidor
+# responde 304 (resposta minúscula, sem baixar o arquivo de novo).
+# Se mudou, baixa a versão nova automaticamente.
+# ------------------------------------------------------------
+
+# Desliga os prazos de validade (Expires) antigos para não conflitarem
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>
+
+<IfModule mod_headers.c>
+  # HTML: nunca guardar
+  <FilesMatch "\.(html|htm)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
+
+  # CSS, JS, imagens e fontes: guardar, mas sempre revalidar antes de usar
+  <FilesMatch "\.(css|js|png|jpg|jpeg|webp|svg|gif|ico|woff|woff2|ttf)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header unset Expires
+    Header unset Pragma
+  </FilesMatch>
+</IfModule>
+
+RewriteEngine On
+
+RewriteCond %{HTTP_HOST} ^www\.analisis\.page\.gd$ [NC]
+RewriteRule ^(.*)$ https://analisis.page.gd/$1 [R=301,L]
+
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://analisis.page.gd/$1 [R=301,L]
